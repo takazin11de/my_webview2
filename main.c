@@ -1,5 +1,11 @@
 #include "my_webview2.h"
-#include "my_win.h"
+
+#if 1
+#include "my_windows.h"
+#else
+#include <windows.h>
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -52,20 +58,20 @@ struct EnvironmentCompletedHandler {
   AtomicUint32 ref;
 };
 
-int EnvironmentCompletedHandler_QueryInterface(EnvironmentCompletedHandler *self, uuid *iid, void **obj) {
-  if (obj == NULL) {
+HRESULT EnvironmentCompletedHandler_QueryInterface(EnvironmentCompletedHandler *self, REFIID riid, void **ppvObject) {
+  if (ppvObject == NULL) {
     return E_POINTER;
   }
-  if (uuid_eq(iid, &Interface_uuid(IUnknown)) || uuid_eq(iid, &Interface_uuid(EnvironmentCompletedHandler))) {
-    *obj = self;
-    IUnknown_AddRef((IUnknown *)self);
+  if (GUID_eq((GUID *)riid, &Interface_uuid(MyIUnknown)) || GUID_eq((GUID *)riid, &Interface_uuid(EnvironmentCompletedHandler))) {
+    *ppvObject = self;
+    MyIUnknown_AddRef((MyIUnknown *)self);
     return S_OK;
   }
-  *obj = NULL;
+  *ppvObject = NULL;
   return E_NOINTERFACE;
 }
-ULONG EnvironmentCompletedHandler_AddRef(EnvironmentCompletedHandler *self) { return IUnknown_AddRef((IUnknown *)self); }
-ULONG EnvironmentCompletedHandler_Release(EnvironmentCompletedHandler *self) { return IUnknown_Release((IUnknown *)self); }
+ULONG EnvironmentCompletedHandler_AddRef(EnvironmentCompletedHandler *self) { return MyIUnknown_AddRef((MyIUnknown *)self); }
+ULONG EnvironmentCompletedHandler_Release(EnvironmentCompletedHandler *self) { return MyIUnknown_Release((MyIUnknown *)self); }
 HRESULT EnvironmentCompletedHandler_Invoke(EnvironmentCompletedHandler *self, HRESULT result, ICoreWebView2Environment *env) {
   if (!env)
     return E_FAIL;
@@ -107,16 +113,16 @@ HRESULT ControllerCompletedHandler_QueryInterface(ControllerCompletedHandler *se
   if (ppvObject == NULL) {
     return E_POINTER;
   }
-  if (uuid_eq(riid, &Interface_uuid(IUnknown)) || uuid_eq(riid, &Interface_uuid(ControllerCompletedHandler))) {
+  if (GUID_eq((GUID *)riid, &Interface_uuid(MyIUnknown)) || GUID_eq((GUID *)riid, &Interface_uuid(ControllerCompletedHandler))) {
     *ppvObject = self;
-    IUnknown_AddRef((IUnknown *)self);
+    MyIUnknown_AddRef((MyIUnknown *)self);
     return S_OK;
   }
   *ppvObject = NULL;
   return E_NOINTERFACE;
 }
-ULONG ControllerCompletedHandler_AddRef(ControllerCompletedHandler *self) { return IUnknown_AddRef((IUnknown *)self); }
-ULONG ControllerCompletedHandler_Release(ControllerCompletedHandler *self) { return IUnknown_Release((IUnknown *)self); }
+ULONG ControllerCompletedHandler_AddRef(ControllerCompletedHandler *self) { return MyIUnknown_AddRef((MyIUnknown *)self); }
+ULONG ControllerCompletedHandler_Release(ControllerCompletedHandler *self) { return MyIUnknown_Release((MyIUnknown *)self); }
 HRESULT ControllerCompletedHandler_Invoke(ControllerCompletedHandler *self, HRESULT result, ICoreWebView2Controller *controller) {
   if (!controller)
     return E_FAIL;
@@ -153,9 +159,8 @@ int ControllerCompletedHandler_Init(ControllerCompletedHandler **self) {
   (*self)->vt->Invoke = ControllerCompletedHandler_Invoke;
   return S_OK;
 }
-#undef Interface
 
-int32_t WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32_t nCmdShow) {
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd) {
   CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
 
   WNDCLASSW wc = {};
@@ -167,7 +172,7 @@ int32_t WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmd
 
   g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"WebView2", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1024, 768, NULL, NULL, hInstance, NULL);
 
-  ShowWindow(g_hwnd, nCmdShow);
+  ShowWindow(g_hwnd, nShowCmd);
 
   EnvironmentCompletedHandler *handler;
   EnvironmentCompletedHandler_Init(&handler);

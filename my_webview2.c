@@ -9,7 +9,7 @@ int CreateCoreWebView2EnvironmentWithOptions(wchar_t *browserExecutableFolder, w
                                              ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler *environmentCreatedHandler) {
   wchar_t runtimePath[MAX_PATH];
   size_t size = sizeof(runtimePath);
- 
+
   HKEY hKey;
 
   LONG result = RegOpenKeyExW((HKEY)HKEY_LOCAL_MACHINE,
